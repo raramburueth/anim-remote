@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Remote test</title>
+<style>
+  body{margin:0;background:#000;color:#fff;font:16px Consolas,monospace;display:flex;flex-direction:column;height:100vh}
+  #big{flex:0 0 40vh;display:flex;align-items:center;justify-content:center;font-size:12vh;border-bottom:1px solid #333}
+  #big.next{color:#6f6}#big.prev{color:#f96}
+  #n{padding:8px 16px;color:#888}
+  #log{flex:1;overflow:auto;padding:0 16px}
+  #log div{padding:2px 0;border-bottom:1px solid #1a1a1a}
+</style>
+<div id="big">waiting for phone…</div>
+<div id="n">channel: <b id="st">connecting</b> · position <b id="pos">0</b> · keyboard arrows also work</div>
+<div id="log"></div>
+<script>
+const topic=location.hash.slice(1);
+const big=document.getElementById('big'),log=document.getElementById('log');
+let pos=0;
+function add(t){const d=document.createElement('div');d.textContent=new Date().toISOString().slice(11,23)+'  '+t;log.prepend(d)}
+// go('next'|'prev') is the single hook the animation player should use
+function go(k,src){
+  if(k=='next')pos++;else if(k=='prev')pos--;else return;
+  document.getElementById('pos').textContent=pos;
+  big.className=k;big.textContent=k.toUpperCase();add(src+' → '+k);
+}
+const NEXT=['ArrowRight','ArrowDown','PageDown','Space'],PREV=['ArrowLeft','ArrowUp','PageUp'];
+addEventListener('keydown',e=>{if(NEXT.includes(e.code))go('next','key');if(PREV.includes(e.code))go('prev','key')});
+if(topic){
+  const es=new EventSource('https://ntfy.sh/'+topic+'/sse');
+  es.onopen=()=>st.textContent='connected';
+  es.onerror=()=>st.textContent='reconnecting…';
+  es.onmessage=e=>{const m=JSON.parse(e.data);if(m.event=='message')go(m.message,'phone')};
+}else st.textContent='no channel: add #code to the URL';
+</script>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Remote</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#fff;font:600 8vw system-ui;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  body{display:flex;flex-direction:column}
+  button{flex:1;border:0;margin:2vw;border-radius:4vw;font:inherit;color:#000}
+  #prev{background:#f96;flex:.6}#next{background:#6f6}
+  button:active{filter:brightness(.6)}
+  #s{text-align:center;font-size:4vw;color:#888;padding-bottom:2vw}
+</style>
+<button id="prev">◀ PREV</button>
+<button id="next">NEXT ▶</button>
+<div id="s">&nbsp;</div>
+<script>
+const topic=location.hash.slice(1);
+const s=document.getElementById('s');
+if(!topic)s.textContent='no channel: open the link with #code at the end';
+async function send(m){
+  navigator.vibrate&&navigator.vibrate(30);
+  try{const r=await fetch('https://ntfy.sh/'+topic,{method:'POST',body:m});s.textContent=r.ok?'sent '+m:'error '+r.status}
+  catch(e){s.textContent='no connection'}
+}
+prev.onclick=()=>send('prev');next.onclick=()=>send('next');
+</script>
