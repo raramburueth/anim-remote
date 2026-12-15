@@ -3,24 +3,35 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Remote</title>
 <style>
-  html,body{margin:0;height:100%;background:#000;color:#fff;font:600 8vw system-ui;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;background:#000;color:#fff;font:600 5vw system-ui;touch-action:manipulation;-webkit-user-select:none;user-select:none}
   body{display:flex;flex-direction:column}
-  button{flex:1;border:0;margin:2vw;border-radius:4vw;font:inherit;color:#000}
-  #prev{background:#f96;flex:.6}#next{background:#6f6}
-  button:active{filter:brightness(.6)}
-  #s{text-align:center;font-size:4vw;color:#888;padding-bottom:2vw}
+  #g{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2vw;padding:2vw}
+  button{border:0;border-radius:3vw;font:inherit;color:#fff;background:#222}
+  button:active{filter:brightness(1.8)}
+  #g button.on{background:#fff;color:#000}
+  #nav{display:flex;gap:2vw;padding:0 2vw 1vw;height:22vh}
+  #nav button{flex:1;font-size:12vw;color:#000}
+  #prev{background:#f96}#next{background:#6f6}
+  #s{text-align:center;font-size:3.5vw;color:#888;padding-bottom:2vw}
 </style>
-<button id="prev">◀ PREV</button>
-<button id="next">NEXT ▶</button>
+<div id="g"></div>
+<div id="nav"><button id="prev">◀</button><button id="next">▶</button></div>
 <div id="s">&nbsp;</div>
 <script>
-const topic=location.hash.slice(1);
-const s=document.getElementById('s');
+const topic=location.hash.slice(1), s=document.getElementById('s'), g=document.getElementById('g');
+// order = MOVIES in picker.html
+const NAMES=['Today','Goats','Gather','Crush','Choose','Dig','First rain','Goats return','Years'];
 if(!topic)s.textContent='no channel: open the link with #code at the end';
 async function send(m){
   navigator.vibrate&&navigator.vibrate(30);
   try{const r=await fetch('https://ntfy.sh/'+topic,{method:'POST',body:m});s.textContent=r.ok?'sent '+m:'error '+r.status}
   catch(e){s.textContent='no connection'}
 }
+NAMES.forEach((n,i)=>{const b=document.createElement('button');b.textContent=i+'  '+n;b.onclick=()=>send('go:'+i);g.append(b)});
 prev.onclick=()=>send('prev');next.onclick=()=>send('next');
+// the laptop reports the chapter it is on, so the current button lights up
+if(topic)new EventSource('https://ntfy.sh/'+topic+'-s/sse?since=latest').onmessage=e=>{
+  const m=JSON.parse(e.data).message;if(!m||!m.startsWith('ch:'))return;
+  [...g.children].forEach((b,i)=>b.classList.toggle('on',i==m.slice(3)));
+};
 </script>
